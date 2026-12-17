@@ -112,8 +112,13 @@ class LKF_Base(LKFBaseObject):
             if not use_api:
                 try:
                     jwt = self.data.get("Bearer",self.data.get("jwt",''))
-                    self.config['JWT_KEY'] = jwt.split(' ')[-1] if jwt and len(jwt.split(' ')) >1 else None
-                    self.config['USER_JWT_KEY'] = jwt.split(' ')[-1] if jwt and len(jwt.split(' ')) >1 else None
+                    token = jwt.split(' ')[-1] if jwt and len(jwt.split(' ')) >1 else None
+                    # Un cliente sin sesion puede mandar "Bearer null"/"Bearer undefined":
+                    # se trata como sin token, no como un JWT invalido.
+                    if token and token.strip().lower() in ('null', 'undefined', 'none', ''):
+                        token = None
+                    self.config['JWT_KEY'] = token
+                    self.config['USER_JWT_KEY'] = token
                 except Exception as e:
                     self.LKFException("Error al obtener autentificacion, favor de validar tu JWT", e)
                 self.settings.config.update(self.config)
